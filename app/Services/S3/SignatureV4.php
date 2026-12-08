@@ -27,6 +27,24 @@ class SignatureV4
     public const STREAMING_UNSIGNED = 'STREAMING-UNSIGNED-PAYLOAD-TRAILER';
 
     /**
+     * How far a clock may be out before a signed request is refused.
+     *
+     * Fifteen minutes, which is what AWS allows. This class verified the
+     * signature and nothing else until 2026-09-29, which meant a captured
+     * request could be replayed for as long as its key lived: a signature does
+     * not go stale on its own, so somebody has to look at the clock.
+     */
+    public const SKEW_SECONDS = 900;
+
+    /**
+     * The longest a presigned link may claim to live. S3's own ceiling.
+     *
+     * Without a ceiling the expiry check is decorative, because a client can
+     * simply ask for a link that lasts a year.
+     */
+    public const MAX_EXPIRES_SECONDS = 604800;
+
+    /**
      * Resolve and verify the caller. Returns the matching AccessKey, or an S3
      * error code string describing why it failed.
      *
@@ -40,6 +58,18 @@ class SignatureV4
         }
 
         [$keyId, $scope, $signedHeaders, $signature, $isPresigned] = $parsed;
+
+        // Before the key is even looked up: has this request run out of time?
+        // The signature covers the date and the expiry so a client cannot forge
+        // them, but nothing stops a replay unless the clock is consulted. Until
+        // this was added, every presigned URL this server ever issued worked
+        // forever, which made a private bucket public to anybody who came across
+        // a link.
+        $stale = $this->expired($request, $isPresigned);
+
+        if ($stale !== null) {
+            return $stale;
+        }
 
         $key = AccessKey::where('access_key_id', $keyId)->first();
         if (! $key) {
@@ -112,6 +142,67 @@ class SignatureV4
         }
 
         return [$m[1], trim($m[2]), explode(';', strtolower($m[3])), strtolower($m[4]), false];
+    }
+
+    /**
+     * Whether this request is outside the time it was signed for.
+     *
+     * Two rules. A presigned link carries its own lifetime and dies when that
+     * runs out. A header-signed request has no lifetime, so it is judged
+     * against a skew window instead: far enough out and it is either a broken
+     * clock or a replay.
+     *
+     * Returns an S3 error code, or null when the request is in time.
+     */
+    private function expired(Request $request, bool $isPresigned): ?string
+    {
+        $stamp = $isPresigned
+            ? (string) $request->query('X-Amz-Date')
+            : (string) ($request->header('x-amz-date') ?: $request->header('date'));
+
+        $signedAt = $this->timestamp($stamp);
+
+        if ($signedAt === null) {
+            return $isPresigned ? 'AuthorizationQueryParametersError' : 'AuthorizationHeaderMalformed';
+        }
+
+        $now = time();
+
+        if (! $isPresigned) {
+            return abs($now - $signedAt) > self::SKEW_SECONDS ? 'RequestTimeTooSkewed' : null;
+        }
+
+        $expires = (int) $request->query('X-Amz-Expires', '0');
+
+        if ($expires <= 0 || $expires > self::MAX_EXPIRES_SECONDS) {
+            return 'AuthorizationQueryParametersError';
+        }
+
+        // Signed well into the future is somebody buying themselves a longer
+        // link than they were given.
+        if ($signedAt - $now > self::SKEW_SECONDS) {
+            return 'AccessDenied';
+        }
+
+        return $now > $signedAt + $expires ? 'ExpiredToken' : null;
+    }
+
+    /** ISO8601 basic, the only shape SigV4 uses, with the Date header as a fallback. */
+    private function timestamp(string $stamp): ?int
+    {
+        if ($stamp === '') {
+            return null;
+        }
+
+        $parsed = \DateTimeImmutable::createFromFormat('Ymd\THis\Z', $stamp, new \DateTimeZone('UTC'));
+
+        if ($parsed !== false) {
+            return $parsed->getTimestamp();
+        }
+
+        $fallback = strtotime($stamp);
+
+        return $fallback === false ? null : $fallback;
     }
 
     /** Build the signature we expect for this request. */

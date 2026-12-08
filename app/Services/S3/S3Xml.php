@@ -32,6 +32,10 @@ class S3Xml
         'NoSuchUpload' => 404,
         'InvalidPart' => 400,
         'InvalidArgument' => 400,
+        // Time, rather than credentials. Named separately so an operator reading
+        // a log can tell a dead link from a wrong key.
+        'ExpiredToken' => 403,
+        'RequestTimeTooSkewed' => 403,
     ];
 
     public static function error(string $code, ?string $message = null, ?string $resource = null): Response
@@ -84,6 +88,8 @@ class S3Xml
             'SignatureDoesNotMatch' => 'The request signature we calculated does not match the signature you provided.',
             'InvalidBucketName' => 'The specified bucket is not valid.',
             'QuotaExceeded' => 'The bucket quota would be exceeded by this request.',
+            'ExpiredToken' => 'This presigned link has expired. Ask for a new one.',
+            'RequestTimeTooSkewed' => 'The request time is too far from the server time. Check the clock on the machine making the request.',
             'NotImplemented' => 'This operation is not implemented by this server.',
             default => 'The request could not be completed.',
         };
