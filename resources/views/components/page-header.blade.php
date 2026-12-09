@@ -5,7 +5,7 @@
     <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3 min-w-0">
             @if ($icon)
-                <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-white text-brand-600 ring-1 ring-slate-200 shadow-sm shrink-0">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-white text-brand-600 border border-slate-200 shadow-sm shrink-0">
                     <x-icon :name="$icon" class="w-5 h-5" />
                 </span>
             @endif

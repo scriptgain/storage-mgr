@@ -1,8 +1,8 @@
 @props(['href' => '#', 'icon' => null, 'active' => false])
 @php
     $classes = $active
-        ? 'text-brand-700 bg-brand-50 ring-1 ring-inset ring-brand-200'
-        : 'text-slate-600 ring-1 ring-inset ring-transparent hover:text-slate-900 hover:bg-slate-100 hover:ring-slate-200';
+        ? 'text-brand-700 bg-brand-50 border border-brand-200 hover:border-brand-500'
+        : 'text-slate-600 border border-transparent hover:text-slate-900 hover:bg-slate-100 hover:border-slate-200';
 @endphp
 <a href="{{ $href }}"
    @if ($active) aria-current="page" @endif

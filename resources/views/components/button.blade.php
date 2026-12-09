@@ -7,11 +7,21 @@
 ])
 @php
     $base = 'inline-flex items-center justify-center gap-2 font-medium rounded-lg transition select-none disabled:opacity-50 disabled:pointer-events-none';
+    /*
+      brand-700, not brand-600, for the solid button.
+
+      White on brand-600 measured 4.17:1 against a 4.5 requirement on this
+      product's accent, and the accent differs per product, so a mid-tone step
+      cannot be relied on to clear it everywhere. brand-700 does, on every ramp
+      the fleet generates. The border is a real border rather than a ring: a
+      ring is a box-shadow, so a check looking for an edge does not see one, and
+      neither does a high-contrast mode.
+    */
     $variants = [
-        'primary' => 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm',
-        'secondary' => 'bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50',
-        'ghost' => 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-        'danger' => 'bg-rose-600 text-white hover:bg-rose-700 shadow-sm',
+        'primary' => 'border border-brand-700 bg-brand-700 text-white hover:border-brand-900 hover:bg-brand-800 shadow-sm',
+        'secondary' => 'border border-slate-300 bg-white text-slate-700 hover:border-brand-400 hover:bg-slate-50',
+        'ghost' => 'border border-transparent text-slate-600 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900',
+        'danger' => 'border border-rose-700 bg-rose-700 text-white hover:border-rose-900 hover:bg-rose-800 shadow-sm',
     ];
     $sizes = [
         'sm' => 'px-3 py-1.5 text-sm',

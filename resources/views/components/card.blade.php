@@ -3,7 +3,7 @@
      and footer slot. `flush` removes body padding and clips content to the
      rounded corners — use it when the body is a full-bleed table. --}}
 @php $body = $flush ? '' : $padding; @endphp
-<div {{ $attributes->merge(['class' => 'bg-white rounded-xl ring-1 ring-slate-200 shadow-sm' . ($flush ? ' overflow-hidden' : '')]) }}>
+<div {{ $attributes->merge(['class' => 'bg-white rounded-xl border border-slate-200 shadow-sm' . ($flush ? ' overflow-hidden' : '')]) }}>
     @if ($title || isset($actions))
         <div class="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b border-slate-100">
             <div class="min-w-0">

@@ -1,10 +1,10 @@
 @props(['name', 'title' => null, 'subtitle' => null, 'icon' => null, 'tone' => 'default', 'maxWidth' => 'max-w-lg'])
 @php
     $toneChip = [
-        'default' => 'bg-white text-brand-600 ring-brand-200',
-        'danger' => 'bg-white text-rose-600 ring-rose-200',
-        'warn' => 'bg-white text-amber-600 ring-amber-200',
-    ][$tone] ?? 'bg-white text-brand-600 ring-brand-200';
+        'default' => 'bg-white text-brand-600 border-brand-200',
+        'danger' => 'bg-white text-rose-600 border-rose-200',
+        'warn' => 'bg-white text-amber-600 border-amber-200',
+    ][$tone] ?? 'bg-white text-brand-600 border-brand-200';
     $toneHead = [
         'default' => 'from-brand-50',
         'danger' => 'from-rose-50',
@@ -29,11 +29,11 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 scale-100"
          x-transition:leave-end="opacity-0 scale-95"
-         class="relative flex flex-col w-full {{ $maxWidth }} max-h-[85vh] bg-white rounded-2xl shadow-2xl ring-1 ring-slate-200 overflow-hidden text-left">
+         class="relative flex flex-col w-full {{ $maxWidth }} max-h-[85vh] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden text-left">
         {{-- Header: subtle branded gradient, icon chip, wrapping title + optional subtitle. --}}
         <div class="flex items-start gap-3.5 px-5 py-4 border-b border-slate-100 bg-gradient-to-br {{ $toneHead }} via-white to-white shrink-0">
             @if ($icon)
-                <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl ring-1 shadow-sm shrink-0 {{ $toneChip }}">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl border shadow-sm shrink-0 {{ $toneChip }}">
                     <x-icon :name="$icon" class="w-5 h-5" />
                 </span>
             @endif

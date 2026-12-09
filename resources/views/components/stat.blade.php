@@ -6,15 +6,17 @@
         'neutral' => 'text-slate-500',
     ][$trendColor] ?? 'text-slate-500';
 @endphp
-<div {{ $attributes->merge(['class' => 'bg-white rounded-xl ring-1 ring-slate-200 shadow-sm p-5']) }}>
+<div {{ $attributes->merge(['class' => 'ui-surface bg-white rounded-xl shadow-sm p-5']) }}>
     <div class="flex items-center gap-3">
         @if ($icon)
-            {{-- light-bg icon chip gets a border (house style) --}}
-            <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand-50 text-brand-600 ring-1 ring-brand-200">
-                <x-icon :name="$icon" class="w-5 h-5" />
+            {{-- A real border, not a ring. A ring is a box-shadow: it looks the
+                 same but nothing checking for an edge can see one, and it
+                 disappears entirely in forced-colors mode. --}}
+            <span class="medallion medallion-sm">
+                <x-icon :name="$icon" class="w-4 h-4" />
             </span>
         @endif
-        <p class="text-sm font-medium text-slate-500">{{ $label }}</p>
+        <p class="text-sm font-medium text-[color:var(--color-muted)]">{{ $label }}</p>
     </div>
     <div class="mt-3 flex items-baseline gap-2">
         <span class="text-2xl font-semibold text-slate-900 tabular">{{ $value }}</span>
