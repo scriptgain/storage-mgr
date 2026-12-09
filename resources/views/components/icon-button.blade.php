@@ -1,10 +1,10 @@
 @props(['href' => null, 'icon', 'title' => null, 'variant' => 'secondary', 'type' => 'button'])
 @php
     $variants = [
-        'secondary' => 'bg-white ring-1 ring-inset ring-slate-300 text-slate-600 hover:bg-slate-50 hover:text-slate-900',
+        'secondary' => 'bg-white border border-slate-300 text-slate-600 hover:bg-slate-50 hover:text-slate-900',
         'ghost' => 'text-slate-500 hover:bg-slate-100 hover:text-slate-900',
-        'danger' => 'bg-white ring-1 ring-inset ring-rose-200 text-rose-600 hover:bg-rose-50 hover:ring-rose-300',
-        'brand' => 'bg-brand-50 ring-1 ring-inset ring-brand-200 text-brand-700 hover:bg-brand-100',
+        'danger' => 'bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 hover:border-rose-300',
+        'brand' => 'bg-brand-50 border border-brand-200 text-brand-700 hover:bg-brand-100',
     ];
     $classes = 'inline-flex items-center justify-center w-9 h-9 rounded-lg transition ' . ($variants[$variant] ?? $variants['secondary']);
 @endphp

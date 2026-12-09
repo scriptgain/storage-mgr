@@ -14,7 +14,7 @@
     @mouseleave="tip = false">
     <button type="button" @click="$dispatch('open-modal', '{{ $name }}')"
         aria-label="{{ $label }}"
-        {{ $attributes->merge(['class' => 'inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white ring-1 ring-inset ring-rose-200 text-rose-600 transition hover:bg-rose-50 hover:ring-rose-300']) }}>
+        {{ $attributes->merge(['class' => 'inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white border border-rose-200 text-rose-600 transition hover:bg-rose-50 hover:border-rose-300']) }}>
         <x-icon name="trash" class="w-4 h-4" />
     </button>
     <template x-teleport="body">

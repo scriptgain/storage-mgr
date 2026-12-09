@@ -21,7 +21,7 @@
     @php
         $isStale = $licState === 'stale';
         $bg    = $isStale ? 'bg-amber-50'  : 'bg-rose-50';
-        $ring  = $isStale ? 'ring-amber-200' : 'ring-rose-200';
+        $ring  = $isStale ? 'border-amber-200' : 'border-rose-200';
         $text  = $isStale ? 'text-amber-800' : 'text-rose-800';
         $iconc = $isStale ? 'text-amber-600' : 'text-rose-600';
         $icon  = $isStale ? 'clock' : 'lock';
@@ -33,9 +33,9 @@
             default    => 'License Attention Needed',
         };
     @endphp
-    <div {{ $attributes->merge(['class' => "rounded-xl $bg ring-1 ring-inset $ring px-4 py-4"]) }} role="alert">
+    <div {{ $attributes->merge(['class' => "rounded-xl $bg border $ring px-4 py-4"]) }} role="alert">
         <div class="flex items-start gap-3">
-            <span class="inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-lg bg-white ring-1 ring-inset {{ $ring }}">
+            <span class="inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-lg bg-white border {{ $ring }}">
                 <x-icon :name="$icon" class="w-5 h-5 {{ $iconc }}" />
             </span>
             <div class="min-w-0 flex-1">

@@ -29,11 +29,53 @@
     /* Dark chrome (top utility bar + main navbar). */
     --color-chrome: #0b1220;
     --color-chrome-soft: #0e1626;
+
+    /*
+      Muted text that actually passes. slate-400 (#94a3b8) was being used for
+      small uppercase group labels and secondary lines; on white that measures
+      2.56:1 against a 4.5 requirement, so those labels were failing contrast on
+      every page of every product. These two are the only muted values anything
+      should reach for.
+
+        --color-muted      #475569  7.46:1 on white, for 11-12px label text
+        --color-muted-soft #64748b  4.76:1 on white, for 13px+ secondary text
+
+      Anything smaller or lighter than these is a contrast failure waiting to be
+      measured, so there is deliberately no third, lighter step.
+    */
+    --color-muted: #475569;
+    --color-muted-soft: #64748b;
+
+    /*
+      slate-400 is redefined, on purpose, and this is a palette decision rather
+      than a per-page fix.
+
+      Tailwind's stock slate-400 is #94a3b8, which measures 2.56:1 on white. It
+      was being used as a TEXT color in 32 places in this product alone - hints,
+      helper lines, empty-state copy, secondary values - and every one of them
+      was a contrast failure. Correcting 32 call sites per product across five
+      products is 160 edits that drift back the first time somebody types
+      text-slate-400 out of habit, because the habit is the thing that is wrong.
+
+      Redefining the token fixes every present and future use at once. The value
+      is slate-500, which clears 4.5:1. Nothing else needs slate-400 to be that
+      light: where it is used for an icon or a border, slightly darker is an
+      improvement rather than a regression.
+    */
+    --color-slate-400: #64748b;
 }
 
 @layer base {
     html {
         -webkit-text-size-adjust: 100%;
+        /*
+          Declare the scheme explicitly. Without this an operating system set to
+          dark draws the native widgets dark — scrollbars, the date and color
+          pickers, form control internals — inside a panel that is otherwise
+          light, which reads as a half-broken theme rather than as a choice.
+          These panels are a committed light design, so say so.
+        */
+        color-scheme: light;
     }
     body {
         @apply bg-slate-50 text-slate-800 antialiased;
@@ -67,5 +109,234 @@
     .no-scrollbar {
         -ms-overflow-style: none;
         scrollbar-width: none;
+    }
+
+    /*
+      A row in a menu, dropdown, side rail or stacked list.
+
+      FULL border on all four sides, at rest, on hover and when current. Not
+      border-y: a row sits in a column of identical rows, so a background fill
+      alone runs into its neighbors and there is nothing to say where one target
+      ends and the next begins. The fill says which row; the border separates it.
+
+      The border is reserved transparent at rest on all four sides so nothing
+      moves a pixel when the pointer arrives, and stacked rows pull up by 1px so
+      the shared edge does not double.
+    */
+    .menu-row {
+        @apply relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition;
+        border: 1px solid transparent;
+    }
+    .menu-row + .menu-row {
+        margin-top: -1px;
+    }
+    .menu-row:hover {
+        @apply bg-slate-50 text-slate-900;
+        border-color: var(--color-slate-300);
+        z-index: 1;
+    }
+    .menu-row[aria-current],
+    .menu-row.is-current {
+        @apply bg-brand-50 font-medium text-brand-700;
+        border-color: var(--color-brand-300);
+        z-index: 1;
+    }
+    .menu-row[aria-current]:hover,
+    .menu-row.is-current:hover {
+        border-color: var(--color-brand-500);
+    }
+
+    /*
+      An icon medallion: the bordered chip that floats LEFT of the copy it
+      labels. Both halves are required and both get missed — the border, because
+      a borderless chip on a light ground disappears into the card, and the
+      float, because an icon stacked above its heading reads as decoration
+      rather than as a label for the text beside it.
+
+      Use .medallion-row on the parent so the card is a flex row. A bottom
+      margin on the medallion is the tell that the card became a column.
+    */
+    .medallion-row {
+        @apply flex items-start gap-4;
+    }
+    .medallion {
+        @apply inline-flex shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700;
+        height: 2.75rem;
+        width: 2.75rem;
+        margin-bottom: 0;
+        border: 1px solid var(--color-brand-200);
+    }
+    .medallion-sm {
+        height: 2rem;
+        width: 2rem;
+        border-radius: 0.5rem;
+    }
+    /* Neutral variant for chips that are not brand-colored. */
+    .medallion-neutral {
+        @apply bg-slate-50 text-slate-600;
+        border-color: var(--color-slate-200);
+    }
+
+    /*
+      A clickable surface: button, card, tile, pill. A visible resting edge on a
+      light ground, and the edge CHANGES COLOR on hover. A background tint on its
+      own is not a hover state, and an edge that looks identical hovered says
+      nothing at all.
+    */
+    .ui-surface {
+        @apply rounded-lg transition;
+        border: 1px solid var(--color-slate-200);
+    }
+    .ui-surface:hover {
+        border-color: var(--color-brand-400);
+    }
+}
+
+/*
+  A link in the dark utility strip, and ONLY there.
+
+  Left and right borders always, never a top or bottom one; the hover changes
+  the color of the two that are already there. A box drawn around a link in a
+  one-line strip crowds the text, and standing left/right borders on anything
+  else draw what reads as a pipe between every pair of links.
+
+  This shape is scoped to the strip deliberately. It has escaped into main nav
+  links, dropdown rows and combobox options before, and every escape had to be
+  reversed by hand.
+*/
+.strip-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #cbd5e1;
+    text-decoration: none;
+    border-block: 0;
+    border-inline: 1px solid rgba(255, 255, 255, 0.12);
+    transition: color 0.15s, border-color 0.15s;
+}
+.strip-link:hover {
+    color: #fff;
+    border-inline-color: rgba(255, 255, 255, 0.45);
+}
+
+/*
+  The wordmark is the identity, not a control: it looks exactly the same under
+  the pointer as at rest. No border, no plate, no tint, no color change, no
+  underline, no lift. Keyboard focus is a different state and still shows.
+*/
+.brand,
+.brand:hover {
+    text-decoration: none;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+    filter: none;
+}
+
+/*
+  The left rail used by the settings menu and by any top-nav group menu.
+
+  Written as PLAIN CSS, deliberately: these class names are generated into
+  markup rather than composed from utilities, so nothing here depends on the
+  scanner having seen them. It lives here rather than in a <style> block because
+  x-settings-tabs and x-side-menu each used to carry their own copy of these
+  same rules, and the two copies had already drifted — one had the contrast fix
+  and the four-sided borders, the other did not. One definition, both callers.
+*/
+.settings-shell {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 1.5rem;
+    /* stretch, NOT start: the aside cell then ends level with the content
+       column, so there is no dead band beside a long table. The menu inside
+       keeps its natural height and sticks. */
+    align-items: stretch;
+}
+.settings-aside {
+    min-width: 0;
+}
+.st-menu {
+    position: sticky;
+    top: 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 0.5rem;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+/* #94a3b8 measured 2.56:1 on white against a 4.5 requirement. */
+.st-group {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #475569;
+    padding: 0.65rem 0.6rem 0.25rem;
+}
+.st-group:first-child {
+    padding-top: 0.25rem;
+}
+/* Full border on all four sides, reserved transparent at rest so nothing
+   shifts, changing color on hover and when current. */
+.st-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid transparent;
+    border-radius: 0.55rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #475569;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.st-item:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+    border-color: #cbd5e1;
+}
+.st-item.is-active {
+    background: #1e293b;
+    color: #fff;
+    font-weight: 600;
+    border-color: #0f172a;
+}
+.st-item.is-active:hover {
+    border-color: #64748b;
+}
+.st-item svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    flex: 0 0 auto;
+}
+.st-badge {
+    margin-left: auto;
+    font-size: 0.625rem;
+    font-weight: 700;
+    background: #b45309;
+    color: #fff;
+    border-radius: 9999px;
+    padding: 0.05rem 0.45rem;
+    line-height: 1.5;
+}
+.st-item.is-active .st-badge {
+    background: #fbbf24;
+    color: #1e293b;
+}
+@media (max-width: 768px) {
+    .settings-shell {
+        grid-template-columns: 1fr;
+    }
+    .st-menu {
+        position: static;
     }
 }

@@ -20,23 +20,36 @@
 <x-demo-banner />
 <div class="min-h-full flex flex-col">
 
-    {{-- Brand accent hairline --}}
-    <div class="h-0.5 bg-gradient-to-r from-brand-600 via-brand-400 to-brand-600"></div>
 
-    {{-- Dark top utility bar (house style) --}}
-    <div class="bg-chrome text-slate-300 text-sm ring-1 ring-inset ring-white/5">
+<header x-data="{ mobileOpen: false }" class="sticky top-0 z-30">
+        {{-- Dark top utility bar (house style) --}}
+    <div class="utility-strip bg-chrome text-slate-300 text-sm" data-chrome="utility" style="border-top:2px solid var(--color-brand-500)">
         <div class="{{ $maxWidth }} mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex h-12 items-center justify-between gap-4">
-                <x-brand class="text-white" />
+            <div class="flex h-10 items-center justify-between gap-4">
+                <div class="flex items-center gap-1">
+                    <a href="{{ route('dashboard') }}" class="strip-link" data-tip="Back to the dashboard">
+                        <x-icon name="home" class="w-3.5 h-3.5" />Home
+                    </a>
+                    @if (\Illuminate\Support\Facades\Route::has('docs'))
+                        <a href="{{ route('docs') }}" class="strip-link" data-tip="Product documentation">
+                            <x-icon name="book" class="w-3.5 h-3.5" />Docs
+                        </a>
+                    @endif
+                    @if (\Illuminate\Support\Facades\Route::has('settings.audit.index') && $u && $u->isAdmin())
+                        <a href="{{ route('settings.audit.index') }}" class="strip-link hidden sm:inline-flex" data-tip="Every action taken in this panel">
+                            <x-icon name="book" class="w-3.5 h-3.5" />Audit
+                        </a>
+                    @endif
+                </div>
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <span class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs font-medium text-emerald-300 ring-1 ring-inset ring-emerald-400/20">
+                    <span class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-2.5 py-1 text-xs font-medium text-emerald-300 border border-emerald-400/20">
                         <span class="relative flex h-1.5 w-1.5">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                             <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
                         </span>
                         Operational
                     </span>
-                    <span class="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white ring-1 ring-inset ring-white/10">
+                    <span class="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white border border-white/10">
                         <x-icon name="cloud" class="w-3.5 h-3.5" /> Production
                     </span>
                     <a href="{{ \Illuminate\Support\Facades\Route::has('docs') ? route('docs') : '#' }}" target="_blank" rel="noopener" title="Documentation" class="hidden md:inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
@@ -45,8 +58,8 @@
                     <span class="hidden sm:inline-block h-5 w-px bg-white/10"></span>
                     <x-dropdown align="right">
                         <x-slot:trigger>
-                            <button class="inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-2 hover:bg-white/10 transition">
-                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-500/20 text-brand-200 text-xs font-semibold ring-1 ring-brand-400/40">{{ $initials }}</span>
+                            <button class="inline-flex items-center gap-2 rounded-full border border-white/15 py-1 pl-1 pr-2 transition hover:border-white/50 hover:bg-white/10" data-tip="Account menu">
+                                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-500/20 text-brand-200 text-xs font-semibold border border-brand-400/40">{{ $initials }}</span>
                                 <span class="hidden sm:block text-xs font-medium text-slate-200 max-w-[8rem] truncate">{{ \Illuminate\Support\Str::of($u?->name ?? 'Admin')->explode(' ')->first() }}</span>
                                 <x-icon name="chevron-down" class="w-4 h-4 text-slate-400" />
                             </button>
@@ -55,7 +68,7 @@
                             <div class="px-3 py-2.5 border-b border-slate-100">
                                 <p class="text-sm font-medium text-slate-900 truncate">{{ $u->name }}</p>
                                 <p class="text-xs text-slate-500 truncate">{{ $u->email }}</p>
-                                @if ($u->isAdmin())<span class="mt-1.5 inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700 ring-1 ring-inset ring-brand-200">Admin</span>@endif
+                                @if ($u->isAdmin())<span class="mt-1.5 inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700 border border-brand-200">Admin</span>@endif
                             </div>
                         @endif
                         <x-dropdown-item icon="settings" href="{{ route('settings.index') }}">Settings</x-dropdown-item>
@@ -99,16 +112,21 @@
             }
         }
     @endphp
-    <header x-data="{ mobileOpen: false }" class="bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-b border-slate-200 sticky top-0 z-30">
+    <div class="bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-b border-slate-200 sticky top-0 z-30">
         <div class="{{ $maxWidth }} mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex h-14 items-center justify-between gap-3">
+            <div class="grid h-14 items-center gap-3" style="grid-template-columns:1fr auto 1fr">
                 <div class="flex items-center gap-1 min-w-0">
                     <button type="button" @click="mobileOpen = !mobileOpen" :aria-expanded="mobileOpen.toString()" aria-label="Toggle menu"
                         class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 hover:bg-slate-100 transition shrink-0">
                         <svg x-show="!mobileOpen" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" /></svg>
                         <svg x-show="mobileOpen" x-cloak class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
                     </button>
-                    <nav class="hidden lg:flex items-center gap-1">
+                    {{-- The wordmark. No hover state: it is the identity, not a control. --}}
+                    <a href="{{ route('dashboard') }}" class="brand min-w-0 shrink" aria-label="{{ config('brand.name') }} home">
+                        <x-brand />
+                    </a>
+                    </div>
+                    <nav class="hidden lg:flex items-center gap-1 justify-self-center">
                         @foreach ($nav as $item)
                             @if ($item['type'] === 'link')
                                 <x-nav-link :href="$item['href']" :icon="$item['icon']" :active="$item['active']">{{ $item['label'] }}</x-nav-link>
@@ -117,16 +135,16 @@
                                 <div x-data="{ open: false }" class="relative" @click.outside="open = false" @keydown.escape="open = false">
                                     <button type="button" @click="open = !open" :aria-expanded="open.toString()"
                                         @class([
-                                            'inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition ring-1 ring-inset',
-                                            'text-brand-700 bg-brand-50 ring-brand-200' => $gActive,
-                                            'text-slate-600 ring-transparent hover:text-slate-900 hover:bg-slate-100 hover:ring-slate-200' => ! $gActive,
+                                            'inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition',
+                                            'text-brand-700 bg-brand-50 border-brand-200 hover:border-brand-500' => $gActive,
+                                            'text-slate-600 border-slate-200 hover:text-slate-900 hover:bg-slate-100 hover:border-brand-400' => ! $gActive,
                                         ])>
                                         <x-icon :name="$item['icon']" class="w-4 h-4 shrink-0" />
                                         {{ $item['label'] }}
                                         <x-icon name="chevron-down" class="w-4 h-4 -mr-0.5 text-slate-400 transition-transform" ::class="open && 'rotate-180'" />
                                     </button>
                                     <div x-show="open" x-cloak x-transition
-                                         class="absolute left-0 z-40 mt-2 w-56 origin-top-left rounded-lg bg-white shadow-lg ring-1 ring-slate-200 py-1"
+                                         class="absolute left-0 z-40 mt-2 w-56 origin-top-left rounded-lg bg-white shadow-lg border border-slate-200 py-1"
                                          @click="open = false">
                                         @foreach ($item['items'] as [$label, $href, $icon, $active])
                                             <a href="{{ $href }}" @class([
@@ -142,8 +160,7 @@
                             @endif
                         @endforeach
                     </nav>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-2 justify-self-end shrink-0">
                     <x-button href="{{ route('buckets.create') }}" icon="plus" size="sm"><span class="hidden sm:inline">New Bucket</span><span class="sm:hidden">New</span></x-button>
                 </div>
             </div>
@@ -157,7 +174,7 @@
                     @if ($item['type'] === 'link')
                         <a href="{{ $item['href'] }}" @class([
                             'flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition',
-                            'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200' => $item['active'],
+                            'bg-brand-50 text-brand-700 border border-brand-200' => $item['active'],
                             'text-slate-600 hover:bg-slate-100' => ! $item['active'],
                         ])>
                             <x-icon :name="$item['icon']" class="w-4 h-4 shrink-0" /> {{ $item['label'] }}
@@ -169,7 +186,7 @@
                                 @foreach ($item['items'] as [$label, $href, $icon, $active])
                                     <a href="{{ $href }}" @class([
                                         'flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition',
-                                        'bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-200' => $active,
+                                        'bg-brand-50 text-brand-700 border border-brand-200' => $active,
                                         'text-slate-600 hover:bg-slate-100' => ! $active,
                                     ])>
                                         <x-icon :name="$icon" class="w-4 h-4 shrink-0" /> {{ $label }}
@@ -181,6 +198,7 @@
                 @endforeach
             </nav>
         </div>
+    </div>
     </header>
 
     {{-- Breadcrumbs (auto-derived from the current route + page title) --}}
@@ -240,23 +258,28 @@
                     <div>{{ $slot }}</div>
                 </div>
             @elseif ($activeGroupItems)
-                <div class="settings-shell">
-                    <aside class="settings-aside"><x-side-menu :items="$activeGroupItems" /></aside>
-                    <div>{{ $slot }}</div>
+                <div class="mb-5 flex">
+                    <nav class="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1" aria-label="Section">
+                        @foreach ($activeGroupItems as [$label, $href, $icon, $active])
+                            <a href="{{ $href }}" @if ($active) aria-current="page" @endif
+                               @class([
+                                   'inline-flex items-center gap-2 whitespace-nowrap rounded-lg border px-3 py-1.5 text-sm transition',
+                                   'border-slate-200 bg-white font-medium text-brand-700 shadow-sm' => $active,
+                                   'border-transparent text-slate-600 hover:border-slate-300 hover:bg-white/70 hover:text-slate-900' => ! $active,
+                               ])>
+                                <x-icon :name="$icon" class="w-4 h-4 shrink-0" />{{ $label }}
+                            </a>
+                        @endforeach
+                    </nav>
                 </div>
+                {{ $slot }}
             @else
                 {{ $slot }}
             @endif
         </div>
     </main>
 
-    {{-- Footer --}}
-    <footer class="border-t border-slate-200 bg-white">
-        <div class="{{ $maxWidth }} mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-            <span>{{ config('brand.name') }} &middot; {{ config('brand.tagline') }}</span>
-            <span class="tabular">v{{ \App\Services\UpdateService::currentVersion() }}</span>
-        </div>
-    </footer>
+    <x-site-footer :nav="$nav" :max-width="$maxWidth" />
 
 </div>
 
@@ -289,6 +312,13 @@
         }
         function show(el) {
             var t = el.getAttribute('data-tip');
+            // Read title too, and TAKE IT OFF, or the browser's own tooltip appears
+            // underneath the styled one and you get both.
+            if (!t && el.getAttribute('title')) {
+                t = el.getAttribute('title');
+                el.setAttribute('data-tip', t);
+                el.removeAttribute('title');
+            }
             if (!t) return;
             var n = ensure();
             n.textContent = t;
@@ -303,8 +333,15 @@
             n.style.opacity = '1';
         }
         function hide() { if (tip) { tip.style.opacity = '0'; tip.style.display = 'none'; } }
-        document.addEventListener('mouseover', function (e) { var el = e.target.closest('[data-tip]'); if (el) show(el); });
-        document.addEventListener('mouseout', function (e) { var el = e.target.closest('[data-tip]'); if (el) hide(); });
+        var SEL = '[data-tip],[title]';
+        document.addEventListener('mouseover', function (e) { var el = e.target.closest(SEL); if (el) show(el); });
+        document.addEventListener('mouseout', function (e) { var el = e.target.closest(SEL); if (el) hide(); });
+        // A touchscreen fires mouseenter and never mouseleave, so without the click
+        // and Escape handlers a tapped tooltip stays on screen for good.
+        document.addEventListener('focusin', function (e) { var el = e.target.closest(SEL); if (el) show(el); });
+        document.addEventListener('focusout', hide);
+        document.addEventListener('click', hide, true);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
         document.addEventListener('scroll', hide, true);
         window.addEventListener('resize', hide);
     })();
